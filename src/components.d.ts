@@ -8,28 +8,28 @@ import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 export namespace Components {
     interface MworkBanner {
         /**
-          * Die Hintergrundfarbe
+          * The background color
           * @default 'transparent'
          */
         "backgroundColor": string;
         /**
-          * Die Textfarbe
+          * The text color
           * @default 'black'
          */
         "color": string;
         /**
-          * Die Textgröße (z.B. '20px', '2rem')
+          * The font size (e.g. '20px', '2rem')
           * @default '16px'
          */
         "fontSize": string;
         /**
-          * Die Geschwindigkeit in Sekunden für einen Durchlauf (z.B. '10s')
+          * The speed in seconds for one cycle (e.g. '10s')
           * @default '10s'
          */
         "speed": string;
         /**
-          * Der anzuzeigende Text
-          * @default 'Standard Lauftext'
+          * The text to display
+          * @default 'moja.work'
          */
         "text": string;
     }
@@ -74,28 +74,28 @@ declare global {
 declare namespace LocalJSX {
     interface MworkBanner {
         /**
-          * Die Hintergrundfarbe
+          * The background color
           * @default 'transparent'
          */
         "backgroundColor"?: string;
         /**
-          * Die Textfarbe
+          * The text color
           * @default 'black'
          */
         "color"?: string;
         /**
-          * Die Textgröße (z.B. '20px', '2rem')
+          * The font size (e.g. '20px', '2rem')
           * @default '16px'
          */
         "fontSize"?: string;
         /**
-          * Die Geschwindigkeit in Sekunden für einen Durchlauf (z.B. '10s')
+          * The speed in seconds for one cycle (e.g. '10s')
           * @default '10s'
          */
         "speed"?: string;
         /**
-          * Der anzuzeigende Text
-          * @default 'Standard Lauftext'
+          * The text to display
+          * @default 'moja.work'
          */
         "text"?: string;
     }
