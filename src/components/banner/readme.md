@@ -7,13 +7,13 @@
 
 ## Properties
 
-| Property          | Attribute          | Description                                                      | Type     | Default               |
-| ----------------- | ------------------ | ---------------------------------------------------------------- | -------- | --------------------- |
-| `backgroundColor` | `background-color` | Die Hintergrundfarbe                                             | `string` | `'transparent'`       |
-| `color`           | `color`            | Die Textfarbe                                                    | `string` | `'black'`             |
-| `fontSize`        | `font-size`        | Die Textgröße (z.B. '20px', '2rem')                              | `string` | `'16px'`              |
-| `speed`           | `speed`            | Die Geschwindigkeit in Sekunden für einen Durchlauf (z.B. '10s') | `string` | `'10s'`               |
-| `text`            | `text`             | Der anzuzeigende Text                                            | `string` | `'Standard Lauftext'` |
+| Property          | Attribute          | Description                                     | Type     | Default         |
+| ----------------- | ------------------ | ----------------------------------------------- | -------- | --------------- |
+| `backgroundColor` | `background-color` | The background color                            | `string` | `'transparent'` |
+| `color`           | `color`            | The text color                                  | `string` | `'black'`       |
+| `fontSize`        | `font-size`        | The font size (e.g. '20px', '2rem')             | `string` | `'16px'`        |
+| `speed`           | `speed`            | The speed in seconds for one cycle (e.g. '10s') | `string` | `'10s'`         |
+| `text`            | `text`             | The text to display                             | `string` | `'moja.work'`   |
 
 
 ----------------------------------------------
