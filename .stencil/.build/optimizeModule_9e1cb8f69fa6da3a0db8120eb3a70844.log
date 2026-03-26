@@ -1,0 +1,1 @@
+import{p as t,b as o}from"./p-DoZUtQtY.js";export{s as setNonce}from"./p-DoZUtQtY.js";import{g as m}from"./p-DQuL1Twl.js";(()=>{const o=import.meta.url,s={};return""!==o&&(s.resourcesUrl=new URL(".",o).href),t(s)})().then((async t=>(await m(),o([["p-7413899d",[[513,"mojawork-my-component",{first:[1],middle:[1],last:[1]}]]]],t))));
