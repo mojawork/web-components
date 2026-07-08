@@ -23,3 +23,6 @@ yarn-error.log*
 # Testing
 playwright-report/
 test-results/
+
+# Vitest artifacts
+.vitest-attachments/

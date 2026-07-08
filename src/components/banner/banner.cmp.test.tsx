@@ -8,7 +8,7 @@ describe('mwork-banner', () => {
         <mock:shadow-root>
           <div class="marquee-container" style="background-color: transparent; font-size: 16px; color: black;">
             <div class="marquee-content" style="animation-duration: 10s;">
-              Standard Lauftext
+              moja.work
             </div>
           </div>
         </mock:shadow-root>

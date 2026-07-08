@@ -8,7 +8,7 @@ const CREDITS_BAS = `
 30 PRINT ""
 40 PRINT "  PRODUCED BY"
 50 PRINT ""
-60 PRINT "  MWORK STUDIOS"
+60 PRINT "  MOJAWORK STUDIOS"
 70 PRINT ""
 80 PRINT "  PROGRAMMED IN"
 90 PRINT "  COMMODORE 64 BASIC V2"
@@ -56,7 +56,7 @@ describe('mwork-basic-interpreter', () => {
   it('credits.bas: prints studio name and instructions', async () => {
     const { root } = await render(<mwork-basic-interpreter printDelay={0} loadDelay={0}></mwork-basic-interpreter>);
     const output = await loadAndRun(root, CREDITS_BAS);
-    expect(output).toContain('MWORK STUDIOS');
+    expect(output).toContain('MOJAWORK STUDIOS');
     expect(output).toContain('COMMODORE 64 BASIC V2');
     expect(output).toContain('PRESS RUN TO REPLAY');
   });
@@ -74,7 +74,7 @@ describe('mwork-basic-interpreter', () => {
     // Wait for LIST
     await new Promise(r => setTimeout(r, 50));
     const textarea = root.shadowRoot!.querySelector('textarea')!;
-    expect(textarea.value).toContain('MWORK STUDIOS');
+    expect(textarea.value).toContain('MOJAWORK STUDIOS');
     expect(textarea.value).toContain('LOADED SCRIPT.');
     expect(textarea.value).toContain('LIST');
 
@@ -181,7 +181,7 @@ describe('mwork-basic-interpreter', () => {
     await new Promise(r => setTimeout(r, 300));
 
     const finalOutput = textarea.value;
-    expect(finalOutput).toContain('MWORK STUDIOS');
+    expect(finalOutput).toContain('MOJAWORK STUDIOS');
     expect(finalOutput).toContain('READY.');
 
     // Wait longer to see if Pacman continues

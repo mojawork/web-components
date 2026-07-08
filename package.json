@@ -1,7 +1,10 @@
 {
   "name": "mwork-components",
   "version": "0.0.1",
-  "description": "Stencil Component Starter",
+  "description": "mojawork web components: mwork-banner and a complete C64 BASIC V2 interpreter (mwork-basic-interpreter), built with Stencil.",
+  "engines": {
+    "node": ">=24"
+  },
   "main": "dist/index.cjs.js",
   "module": "dist/index.js",
   "types": "dist/types/index.d.ts",
@@ -42,7 +45,7 @@
   "devDependencies": {
     "@stencil/core": "^4.27.1",
     "@stencil/vitest": "^1.8.3",
-    "@types/node": "^22.13.5",
+    "@types/node": "^24.13.3",
     "@vitest/browser-playwright": "^4.0.0",
     "vitest": "^4.0.0"
   },
