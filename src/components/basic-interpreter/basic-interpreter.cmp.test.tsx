@@ -91,20 +91,19 @@ describe('mwork-basic-interpreter', () => {
   });
 
   it(
-    'Pacman fills the screen with dots and eats them all',
+    'Pacman fills the screen with dots and starts eating',
     async () => {
       const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
       const button = Array.from(root.shadowRoot!.querySelectorAll('button')).find((b) => b.textContent!.includes('Pacman'))!;
       button.click();
       // Fill phase: rows of dots appear.
       await until(() => screenText(root).includes('.'.repeat(40)), 10000);
-      // The chomper shows up (eating is TI-paced, ~1 jiffy per cell).
-      await until(() => screenText(root).includes('●') || screenText(root).includes('○'), 10000);
-      // Eat phase runs to completion: all dots gone, prompt is back
-      // (2 jiffies per cell ≈ 35s for the full screen).
-      await until(() => !screenText(root).includes('...') && screenText(root).includes('READY.'), 60000);
+      // The chomper shows up and visibly eats the first cells (3 jiffies
+      // per cell — the full ~50s run is covered by the headless golden test).
+      await until(() => screenText(root).includes('●') || screenText(root).includes('○'), 15000);
+      await until(() => /^ {3}/.test(screenText(root).split('\n')[0] + '   '), 15000);
     },
-    90000,
+    45000,
   );
 
   // ── src loading & hot reload ─────────────────────────────────────────────
