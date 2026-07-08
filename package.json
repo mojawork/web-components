@@ -51,5 +51,16 @@
     "@vitest/browser-playwright": "^4.0.0",
     "vitest": "^4.0.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://moja.work/storybook/?path=/docs/external-mworkbasicinterpreter--docs",
+  "keywords": [
+    "c64",
+    "commodore-64",
+    "basic",
+    "interpreter",
+    "retro",
+    "web-components",
+    "stencil",
+    "petscii"
+  ]
 }

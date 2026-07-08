@@ -1,7 +1,13 @@
-# mwork-components
+# @mojawork/web-components
 
 Standalone web components (Stencil 4, namespace `mwork`) — usable in any
 framework or in plain HTML.
+
+**Live demo:** [C64 BASIC interpreter in the moja.work Storybook](https://moja.work/storybook/?path=/docs/external-mworkbasicinterpreter--docs) — full docs, playable stories, type your own BASIC.
+
+```bash
+npm i @mojawork/web-components
+```
 
 | Tag | What it is |
 | --- | --- |
@@ -100,5 +106,6 @@ Loaded at runtime via the FontFace API; falls back to a monospace stack.
   component: typed keyboard input, INPUT, LOAD/SAVE via localStorage,
   POKE 53280 border changes, hot reload, STOP.
 
-Browser tests import the built bundle — run `npm run build` before `npm test`
-(the `test` script does not build automatically).
+Browser tests import the built bundle — run `npm run build` before the first
+`npm test`. A `posttest` hook restores the full production dist after every
+test run (stencil-test emits a pruned dev build).
