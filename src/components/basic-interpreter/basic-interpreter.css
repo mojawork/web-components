@@ -1,52 +1,93 @@
 :host {
   display: block;
-  width: 100%;
-  height: 500px;
-  background-color: #A0A0FF; /* C64 Light Blue Border */
-  padding: 40px;
+  width: fit-content;
   box-sizing: border-box;
-  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
 }
 
-.c64-container {
-  width: 100%;
-  height: 100%;
-  background-color: #4040E0; /* C64 Dark Blue Background */
-  display: flex;
-  flex-direction: column;
+/* Border/background colors come from the screen model (POKE 53280/53281). */
+._frame {
+  background-color: var(--c64-border);
+  padding: 32px 40px;
+}
+
+._screen {
   position: relative;
-  overflow: hidden;
+  background-color: var(--c64-bg);
+  outline: none;
+  cursor: text;
 }
 
-.c64-container::after {
-  content: " ";
+/* CRT scanline overlay. */
+._screen::after {
+  content: ' ';
   display: block;
   position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  right: 0;
-  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+  inset: 0;
+  background:
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%),
+    linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
   z-index: 2;
-  background-size: 100% 4px, 3px 100%;
+  background-size:
+    100% 4px,
+    3px 100%;
   pointer-events: none;
 }
 
-.c64-toolbar {
-  background-color: #A0A0FF;
+._grid {
+  position: relative;
+  font-family: 'PetMe64', 'Courier New', Courier, monospace;
+  font-size: 16px;
+  line-height: 1.25;
+  white-space: pre;
+  width: 40ch;
+  z-index: 1;
+}
+
+._row {
+  height: 1lh;
+}
+
+._row span {
+  display: inline-block;
+  height: 1lh;
+}
+
+._cursor {
+  position: absolute;
+  width: 1ch;
+  height: 1lh;
+  background-color: var(--c64-cursor);
+  animation: cursor-blink 1s steps(1) infinite;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+@keyframes cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+._toolbar {
+  background-color: var(--c64-border, #6c5eb5);
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
   padding: 5px;
-  border-bottom: 2px solid #4040E0;
-  z-index: 3;
+  border-top: 2px solid rgba(0, 0, 0, 0.25);
 }
 
-.c64-button {
-  background-color: #4040E0;
-  color: #A0A0FF;
-  border: 2px solid #A0A0FF;
-  font-family: 'Courier New', Courier, monospace;
+._toolbar button {
+  background-color: #352879;
+  color: #6c5eb5;
+  border: 2px solid #6c5eb5;
+  font-family: 'PetMe64', 'Courier New', Courier, monospace;
   font-weight: bold;
   padding: 5px 12px;
   cursor: pointer;
@@ -54,35 +95,18 @@
   transition: all 0.1s;
 }
 
-.c64-button:hover {
-  background-color: #A0A0FF;
-  color: #4040E0;
-  border-color: #4040E0;
+._toolbar button:hover {
+  background-color: #6c5eb5;
+  color: #352879;
+  border-color: #352879;
 }
 
-.c64-button:active {
+._toolbar button:active {
   transform: translateY(2px);
 }
 
-.c64-textarea {
-  width: 100%;
-  height: 100%;
-  background-color: transparent;
-  color: #A0A0FF; /* C64 Light Blue Text */
-  border: none;
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 1.4rem;
-  font-weight: bold;
-  padding: 20px;
-  resize: none;
-  outline: none;
-  overflow-y: auto;
-  text-transform: uppercase;
-  z-index: 1;
-  line-height: 1.2;
-}
-
-.c64-textarea::selection {
-  background: #A0A0FF;
-  color: #4040E0;
+._toolbar ._stop {
+  margin-left: auto;
+  border-color: #9a6759;
+  color: #9a6759;
 }

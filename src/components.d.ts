@@ -5,6 +5,8 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
+import { BasicMachineState } from "./components/basic-interpreter/basic-interpreter";
+export { BasicMachineState } from "./components/basic-interpreter/basic-interpreter";
 export namespace Components {
     interface MworkBanner {
         /**
@@ -33,25 +35,57 @@ export namespace Components {
          */
         "text": string;
     }
+    /**
+     * A Commodore 64 with BASIC V2 as a web component. The interpreter core is
+     * DOM-free (see ./core); this component renders its 40×25 screen model,
+     * routes keyboard events into the key queue and pumps the step machine.
+     */
     interface MworkBasicInterpreter {
         /**
+          * Poll `src` for changes and hot-reload the program.
           * @default false
          */
         "hotReload": boolean;
         /**
+          * Delay in ms between loading a script (src/buttons) and its auto-RUN.
           * @default 3000
          */
         "loadDelay": number;
         /**
+          * Load a BASIC program (replaces the current one) and LIST it.
+         */
+        "loadProgram": (text: string) => Promise<void>;
+        /**
+          * Polling interval for hot reload in ms.
           * @default 2000
          */
         "pollingIntervalMs": number;
         /**
+          * Delay in ms after each PRINT statement (the typewriter pacing).
           * @default 100
          */
         "printDelay": number;
-        "src": string;
+        /**
+          * Power-cycle the machine (new interpreter, boot banner).
+         */
+        "reset": () => Promise<void>;
+        /**
+          * RUN the current program.
+         */
+        "run": () => Promise<void>;
+        /**
+          * URL of a .bas file to load (and auto-run) on startup.
+         */
+        "src"?: string;
+        /**
+          * RUN/STOP: break a running program.
+         */
+        "stop": () => Promise<void>;
     }
+}
+export interface MworkBasicInterpreterCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLMworkBasicInterpreterElement;
 }
 declare global {
     interface HTMLMworkBannerElement extends Components.MworkBanner, HTMLStencilElement {
@@ -60,7 +94,23 @@ declare global {
         prototype: HTMLMworkBannerElement;
         new (): HTMLMworkBannerElement;
     };
+    interface HTMLMworkBasicInterpreterElementEventMap {
+        "mworkBasicState": BasicMachineState;
+    }
+    /**
+     * A Commodore 64 with BASIC V2 as a web component. The interpreter core is
+     * DOM-free (see ./core); this component renders its 40×25 screen model,
+     * routes keyboard events into the key queue and pumps the step machine.
+     */
     interface HTMLMworkBasicInterpreterElement extends Components.MworkBasicInterpreter, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLMworkBasicInterpreterElementEventMap>(type: K, listener: (this: HTMLMworkBasicInterpreterElement, ev: MworkBasicInterpreterCustomEvent<HTMLMworkBasicInterpreterElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLMworkBasicInterpreterElementEventMap>(type: K, listener: (this: HTMLMworkBasicInterpreterElement, ev: MworkBasicInterpreterCustomEvent<HTMLMworkBasicInterpreterElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     }
     var HTMLMworkBasicInterpreterElement: {
         prototype: HTMLMworkBasicInterpreterElement;
@@ -99,23 +149,39 @@ declare namespace LocalJSX {
          */
         "text"?: string;
     }
+    /**
+     * A Commodore 64 with BASIC V2 as a web component. The interpreter core is
+     * DOM-free (see ./core); this component renders its 40×25 screen model,
+     * routes keyboard events into the key queue and pumps the step machine.
+     */
     interface MworkBasicInterpreter {
         /**
+          * Poll `src` for changes and hot-reload the program.
           * @default false
          */
         "hotReload"?: boolean;
         /**
+          * Delay in ms between loading a script (src/buttons) and its auto-RUN.
           * @default 3000
          */
         "loadDelay"?: number;
         /**
+          * Machine state changes: idle (prompt), running, stopped (BREAK).
+         */
+        "onMworkBasicState"?: (event: MworkBasicInterpreterCustomEvent<BasicMachineState>) => void;
+        /**
+          * Polling interval for hot reload in ms.
           * @default 2000
          */
         "pollingIntervalMs"?: number;
         /**
+          * Delay in ms after each PRINT statement (the typewriter pacing).
           * @default 100
          */
         "printDelay"?: number;
+        /**
+          * URL of a .bas file to load (and auto-run) on startup.
+         */
         "src"?: string;
     }
 
@@ -144,6 +210,11 @@ declare module "@stencil/core" {
     export namespace JSX {
         interface IntrinsicElements {
             "mwork-banner": LocalJSX.IntrinsicElements["mwork-banner"] & JSXBase.HTMLAttributes<HTMLMworkBannerElement>;
+            /**
+             * A Commodore 64 with BASIC V2 as a web component. The interpreter core is
+             * DOM-free (see ./core); this component renders its 40×25 screen model,
+             * routes keyboard events into the key queue and pumps the step machine.
+             */
             "mwork-basic-interpreter": LocalJSX.IntrinsicElements["mwork-basic-interpreter"] & JSXBase.HTMLAttributes<HTMLMworkBasicInterpreterElement>;
         }
     }
