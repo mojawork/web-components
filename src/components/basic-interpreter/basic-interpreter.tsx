@@ -33,6 +33,8 @@ export class BasicInterpreter {
   @Prop() hotReload = false;
   /** Polling interval for hot reload in ms. */
   @Prop() pollingIntervalMs = 2000;
+  /** Show the toolbar with the demo/STOP/EXIT buttons below the screen. */
+  @Prop() showToolbar = true;
 
   /** Machine state changes: idle (prompt), running, stopped (BREAK). */
   @Event() mworkBasicState!: EventEmitter<BasicMachineState>;
@@ -297,17 +299,19 @@ export class BasicInterpreter {
             </div>
           </div>
         </div>
-        <div class="_toolbar">
-          {SCRIPTS.map((script) => (
-            <button onClick={() => this.loadScript(script.script, false)}>{script.name}</button>
-          ))}
-          <button class="_stop" onClick={() => this.stop()}>
-            STOP
-          </button>
-          <button class="_exit" onClick={() => this.exit.emit()}>
-            EXIT
-          </button>
-        </div>
+        {this.showToolbar && (
+          <div class="_toolbar">
+            {SCRIPTS.map((script) => (
+              <button onClick={() => this.loadScript(script.script, false)}>{script.name}</button>
+            ))}
+            <button class="_stop" onClick={() => this.stop()}>
+              STOP
+            </button>
+            <button class="_exit" onClick={() => this.exit.emit()}>
+              EXIT
+            </button>
+          </div>
+        )}
       </Host>
     );
   }

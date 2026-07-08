@@ -19,6 +19,7 @@ routes keyboard events into the key queue and pumps the step machine.
 | `loadDelay`         | `load-delay`          | Delay in ms between loading a script (src/buttons) and its auto-RUN. | `number`  | `3000`      |
 | `pollingIntervalMs` | `polling-interval-ms` | Polling interval for hot reload in ms.                               | `number`  | `2000`      |
 | `printDelay`        | `print-delay`         | Delay in ms after each PRINT statement (the typewriter pacing).      | `number`  | `100`       |
+| `showToolbar`       | `show-toolbar`        | Show the toolbar with the demo/STOP/EXIT buttons below the screen.   | `boolean` | `true`      |
 | `src`               | `src`                 | URL of a .bas file to load (and auto-run) on startup.                | `string`  | `undefined` |
 
 

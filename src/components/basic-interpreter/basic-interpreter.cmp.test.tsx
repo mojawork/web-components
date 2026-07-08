@@ -159,6 +159,12 @@ describe('mwork-basic-interpreter', () => {
     await until(() => screenText(root).includes('LOADED.'));
   });
 
+  it('show-toolbar={false} hides the button bar', async () => {
+    const { root } = await render(<mwork-basic-interpreter {...fastProps} showToolbar={false}></mwork-basic-interpreter>);
+    await until(() => screenText(root).includes('READY.'));
+    expect(root.shadowRoot!.querySelector('._toolbar')).toBeNull();
+  });
+
   it('the EXIT button emits the exit event for the embedding app', async () => {
     const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
     let received = false;

@@ -74,6 +74,11 @@ export namespace Components {
          */
         "run": () => Promise<void>;
         /**
+          * Show the toolbar with the demo/STOP/EXIT buttons below the screen.
+          * @default true
+         */
+        "showToolbar": boolean;
+        /**
           * URL of a .bas file to load (and auto-run) on startup.
          */
         "src"?: string;
@@ -185,6 +190,11 @@ declare namespace LocalJSX {
          */
         "printDelay"?: number;
         /**
+          * Show the toolbar with the demo/STOP/EXIT buttons below the screen.
+          * @default true
+         */
+        "showToolbar"?: boolean;
+        /**
           * URL of a .bas file to load (and auto-run) on startup.
          */
         "src"?: string;
@@ -203,6 +213,7 @@ declare namespace LocalJSX {
         "src": string;
         "hotReload": boolean;
         "pollingIntervalMs": number;
+        "showToolbar": boolean;
     }
 
     interface IntrinsicElements {
