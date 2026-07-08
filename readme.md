@@ -69,16 +69,20 @@ is authentic.
 
 See the auto-generated
 [component readme](src/components/basic-interpreter/readme.md). Highlights:
-props `src`, `hot-reload`, `polling-interval-ms`, `print-delay`, `load-delay`;
-methods `run()`, `stop()`, `loadProgram(text)`, `reset()`; event
-`mworkBasicState` (`idle` | `running` | `stopped`).
+props `src`, `hot-reload`, `polling-interval-ms`, `print-delay`, `load-delay`,
+`show-toolbar` (hide the button bar for embeddings with their own controls);
+methods `run()`, `stop()`, `loadProgram(text)`, `reset()`; events
+`mworkBasicState` (`idle` | `running` | `stopped`) and `exit` (fired by the
+EXIT button so the embedding app can close the C64).
 
 ### Demo programs
 
 Buttons on the component (inline copies in `scripts.ts`, files in
-`basic-scripts/` — keep both in sync): **Credits**, **Pacman** (unicode glyph
-passthrough), **Maze** (`10 PRINT CHR$(205.5+RND(1)); : GOTO 20` — stop with
-STOP), **Guess** (INPUT game), **Colors** (border/RVS demo).
+`basic-scripts/` — keep both in sync): **Credits**, **Pacman** (fills the
+screen with dots via POKE, eats them in a spiral from the outside in — GOSUB
+routine, TI-clock pacing — then blinks at the last dot and vanishes), **Maze**
+(`10 PRINT CHR$(205.5+RND(1)); : GOTO 20` — stop with STOP), **Guess** (INPUT
+game), **Colors** (border/RVS demo).
 
 ### Font
 
