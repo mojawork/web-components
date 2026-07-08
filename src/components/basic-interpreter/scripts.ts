@@ -83,7 +83,41 @@ export const PACMAN_BAS = `
 630 END
 `.trim();
 
+// Keep these inline copies in sync with basic-scripts/*.bas (the files are
+// the source of truth; they are also served for the src/hot-reload demo).
+export const MAZE_BAS = `
+10 PRINT CHR$(147)
+20 PRINT CHR$(205.5+RND(1));
+30 GOTO 20
+`.trim();
+
+export const GUESS_BAS = `
+10 PRINT CHR$(147);"GUESS MY NUMBER (1-100)"
+20 N=INT(RND(1)*100)+1:T=0
+30 INPUT "YOUR GUESS";G
+40 T=T+1
+50 IF G<N THEN PRINT "TOO LOW":GOTO 30
+60 IF G>N THEN PRINT "TOO HIGH":GOTO 30
+70 PRINT "GOT IT IN";T;"TRIES!"
+80 END
+`.trim();
+
+export const COLORS_BAS = `
+10 PRINT CHR$(147)
+20 FOR C=0 TO 15
+30 POKE 53280,C
+40 PRINT CHR$(18);"COLOR";C;CHR$(146)
+50 FOR D=1 TO 200:NEXT D
+60 NEXT C
+70 POKE 53280,14
+80 PRINT "DONE"
+90 END
+`.trim();
+
 export const SCRIPTS = [
   { name: 'Credits', script: CREDITS_BAS },
   { name: 'Pacman', script: PACMAN_BAS },
+  { name: 'Maze', script: MAZE_BAS },
+  { name: 'Guess', script: GUESS_BAS },
+  { name: 'Colors', script: COLORS_BAS },
 ];

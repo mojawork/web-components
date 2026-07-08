@@ -1,194 +1,191 @@
 import { render, h, describe, it, expect, vi } from '@stencil/vitest';
 
-// ── Inline script contents (mirrors basic-scripts/*.bas) ──────────────────
-
-const CREDITS_BAS = `
-10 PRINT CHR$(147)
-20 PRINT "================================"
-30 PRINT ""
-40 PRINT "  PRODUCED BY"
-50 PRINT ""
-60 PRINT "  MOJAWORK STUDIOS"
-70 PRINT ""
-80 PRINT "  PROGRAMMED IN"
-90 PRINT "  COMMODORE 64 BASIC V2"
-100 PRINT ""
-110 PRINT "================================"
-120 PRINT ""
-130 PRINT "  PRESS RUN TO REPLAY"
-140 END
-`.trim();
+import { CREDITS_BAS } from './scripts';
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
-async function typeLine(root: HTMLElement, line: string) {
-  const textarea = root.shadowRoot!.querySelector('textarea')!;
-  textarea.value = line;
-  textarea.dispatchEvent(new Event('input'));
-  textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  await new Promise(r => setTimeout(r, 0));
+/** The rendered 40×25 screen as text (rows joined with newlines). */
+function screenText(root: HTMLElement): string {
+  const rows = root.shadowRoot!.querySelectorAll('._row');
+  return Array.from(rows)
+    .map((row) => (row.textContent ?? '').replace(/\s+$/, ''))
+    .join('\n');
 }
 
-async function loadAndRun(root: HTMLElement, script: string): Promise<string> {
-  const textarea = root.shadowRoot!.querySelector('textarea')!;
+function screenEl(root: HTMLElement): HTMLElement {
+  return root.shadowRoot!.querySelector('._screen')!;
+}
+
+/** Dispatch real keydown events (the path the interpreter listens to). */
+async function typeLine(root: HTMLElement, line: string) {
+  const target = screenEl(root);
+  for (const ch of line) {
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true }));
+  }
+  target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await new Promise((r) => setTimeout(r, 0));
+}
+
+/** Poll until the predicate holds (the machine is asynchronous by design). */
+async function until(predicate: () => boolean, timeoutMs = 4000, debug?: () => string): Promise<void> {
+  const start = Date.now();
+  for (;;) {
+    if (predicate()) return;
+    if (Date.now() - start > timeoutMs) {
+      throw new Error(`condition not met in time${debug ? `; screen:\n${debug()}` : ''}`);
+    }
+    await new Promise((r) => setTimeout(r, 20));
+  }
+}
+
+async function loadAndRun(root: HTMLElement, script: string): Promise<void> {
   for (const line of script.split('\n')) {
     await typeLine(root, line.trim());
   }
   await typeLine(root, 'RUN');
-  // Wait a bit more for state updates
-  await new Promise(r => setTimeout(r, 100));
-  return textarea.value;
 }
+
+const fastProps = { printDelay: 1, loadDelay: 40 };
 
 // ── Boot screen ───────────────────────────────────────────────────────────
 
 describe('mwork-basic-interpreter', () => {
-  it('renders with initial boot screen', async () => {
-    const { root } = await render(<mwork-basic-interpreter printDelay={0} loadDelay={0}></mwork-basic-interpreter>);
-    const textarea = root.shadowRoot.querySelector('textarea');
-    expect(textarea.value).toContain('**** COMMODORE 64 BASIC V2 ****');
-    expect(textarea.value).toContain('38911 BASIC BYTES FREE');
-    expect(textarea.value).toContain('READY.');
+  it('renders the boot screen on the 40x25 grid with a cursor', async () => {
+    const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
+    await until(() => screenText(root).includes('READY.'));
+    const text = screenText(root);
+    expect(text).toContain('**** COMMODORE 64 BASIC V2 ****');
+    expect(text).toContain('38911 BASIC BYTES FREE');
+    expect(root.shadowRoot!.querySelectorAll('._row')).toHaveLength(25);
+    expect(root.shadowRoot!.querySelector('._cursor')).toBeTruthy();
   });
 
-  // ── Script: credits.bas ─────────────────────────────────────────────────
+  // ── Direct mode via real keyboard events ─────────────────────────────────
+
+  it('executes typed statements at the prompt', async () => {
+    const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
+    await typeLine(root, 'PRINT 2+3*4');
+    await until(() => screenText(root).includes(' 14'), 4000, () => screenText(root));
+    expect(screenText(root)).toContain('PRINT 2+3*4'); // echo
+  });
+
+  // ── Script: credits.bas typed in and run ────────────────────────────────
 
   it('credits.bas: prints studio name and instructions', async () => {
-    const { root } = await render(<mwork-basic-interpreter printDelay={0} loadDelay={0}></mwork-basic-interpreter>);
-    const output = await loadAndRun(root, CREDITS_BAS);
-    expect(output).toContain('MOJAWORK STUDIOS');
-    expect(output).toContain('COMMODORE 64 BASIC V2');
-    expect(output).toContain('PRESS RUN TO REPLAY');
+    const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
+    await loadAndRun(root, CREDITS_BAS);
+    await until(() => screenText(root).includes('PRESS RUN TO REPLAY'));
+    const text = screenText(root);
+    expect(text).toContain('MOJAWORK STUDIOS');
+    expect(text).toContain('COMMODORE 64 BASIC V2');
   });
 
-  // ── Buttons ─────────────────────────────────────────────────────────────
+  // ── Demo buttons ─────────────────────────────────────────────────────────
 
-  it('loads the Credits script when the Credits button is clicked and runs it', async () => {
-    const { root } = await render(<mwork-basic-interpreter printDelay={0} loadDelay={100}></mwork-basic-interpreter>);
-    const creditsButton = Array.from(root.shadowRoot!.querySelectorAll('button'))
-      .find(b => b.textContent?.includes('Credits'));
-
-    expect(creditsButton).toBeTruthy();
-    creditsButton!.click();
-
-    // Wait for LIST
-    await new Promise(r => setTimeout(r, 50));
-    const textarea = root.shadowRoot!.querySelector('textarea')!;
-    expect(textarea.value).toContain('MOJAWORK STUDIOS');
-    expect(textarea.value).toContain('LOADED SCRIPT.');
-    expect(textarea.value).toContain('LIST');
-
-    // Wait for RUN
-    await new Promise(r => setTimeout(r, 150));
-    expect(textarea.value).toContain('RUN');
-    expect(textarea.value).toContain('PRESS RUN TO REPLAY');
+  it('loads and auto-runs the Credits script from its button', async () => {
+    const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
+    const button = Array.from(root.shadowRoot!.querySelectorAll('button')).find((b) => b.textContent!.includes('Credits'))!;
+    button.click();
+    await until(() => screenText(root).includes('LOADED.'));
+    await until(() => screenText(root).includes('MOJAWORK STUDIOS'));
   });
 
-  it('loads the Pacman script when the Pacman button is clicked and runs it', async () => {
-    const { root } = await render(<mwork-basic-interpreter printDelay={0} loadDelay={100}></mwork-basic-interpreter>);
-    const pacmanButton = Array.from(root.shadowRoot!.querySelectorAll('button'))
-      .find(b => b.textContent?.includes('Pacman'));
-
-    expect(pacmanButton).toBeTruthy();
-    pacmanButton!.click();
-
-    // Verify script is loaded
-    await new Promise(r => setTimeout(r, 600));
-    const textarea = root.shadowRoot!.querySelector('textarea')!;
-    expect(textarea.value).toContain('RUN');
-    // We expect 'ᗧ' AND '•' from the pacman figure script
-    expect(textarea.value).toContain('ᗧ');
-    expect(textarea.value).toContain('•');
+  it('loads and runs the Pacman script (unicode glyph passthrough)', async () => {
+    const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
+    const button = Array.from(root.shadowRoot!.querySelectorAll('button')).find((b) => b.textContent!.includes('Pacman'))!;
+    button.click();
+    await until(() => screenText(root).includes('ᗧ'), 8000);
   });
 
-  it('supports loading a script from a URL via src property', async () => {
-    // Mock fetch
-    const mockScript = '10 PRINT "FROM URL"\n20 END';
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: true,
-      text: async () => mockScript,
-    }));
+  // ── src loading & hot reload ─────────────────────────────────────────────
 
-    const { root } = await render(<mwork-basic-interpreter src="test.bas" printDelay={0} loadDelay={0}></mwork-basic-interpreter>);
-
-    // Wait for fetch and load
-    await new Promise(r => setTimeout(r, 50));
-
-    const textarea = root.shadowRoot!.querySelector('textarea')!;
-    expect(textarea.value).toContain('FROM URL');
-    expect(textarea.value).toContain('LOADED SCRIPT.');
-
-    vi.unstubAllGlobals();
+  it('supports loading a script from a URL via the src property', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, text: () => Promise.resolve('10 PRINT "FROM URL"\n20 END') });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const { root } = await render(<mwork-basic-interpreter {...fastProps} src="fake://script.bas"></mwork-basic-interpreter>);
+      await until(() => screenText(root).includes('FROM URL'));
+      expect(fetchMock).toHaveBeenCalledWith('fake://script.bas');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
-  it('performs hot reload when src content changes', async () => {
-    // Mock fetch with changing content
-    let callCount = 0;
-    vi.stubGlobal('fetch', vi.fn().mockImplementation(() => {
-      callCount++;
-      const script = callCount === 1 ? '10 PRINT "VERSION 1"' : '10 PRINT "VERSION 2"';
-      return Promise.resolve({
-        ok: true,
-        text: async () => script,
-      });
-    }));
-
-    const { root } = await render(
-      <mwork-basic-interpreter
-        src="test.bas"
-        hotReload={true}
-        pollingIntervalMs={10}
-        printDelay={0}
-        loadDelay={0}
-      ></mwork-basic-interpreter>
-    );
-
-    // Initial load
-    await new Promise(r => setTimeout(r, 50));
-    const textarea = root.shadowRoot!.querySelector('textarea')!;
-    expect(textarea.value).toContain('VERSION 1');
-    expect(textarea.value).toContain('LOADED SCRIPT.');
-
-    // Wait for polling to trigger second load
-    await new Promise(r => setTimeout(r, 50));
-    expect(textarea.value).toContain('VERSION 2');
-    expect(textarea.value).toContain('HOT RELOADED SCRIPT.');
-
-    vi.unstubAllGlobals();
+  it('hot-reloads when the src content changes', async () => {
+    let script = '10 PRINT "VERSION ONE"\n20 END';
+    const fetchMock = vi.fn().mockImplementation(() => Promise.resolve({ ok: true, text: () => Promise.resolve(script) }));
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const { root } = await render(
+        <mwork-basic-interpreter {...fastProps} src="fake://script.bas" hotReload={true} pollingIntervalMs={25}></mwork-basic-interpreter>,
+      );
+      await until(() => screenText(root).includes('VERSION ONE'));
+      script = '10 PRINT "VERSION TWO"\n20 END';
+      await until(() => screenText(root).includes('HOT RELOADED.'));
+      await until(() => screenText(root).includes('VERSION TWO'));
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
-  it('stops a running script when a new script is loaded', async () => {
-    // We use a small printDelay to allow it to run in the background
-    const { root } = await render(<mwork-basic-interpreter printDelay={10} loadDelay={0}></mwork-basic-interpreter>);
+  // ── STOP / interruption ──────────────────────────────────────────────────
 
-    const pacmanButton = Array.from(root.shadowRoot!.querySelectorAll('button'))
-      .find(b => b.textContent?.includes('Pacman'));
-    const creditsButton = Array.from(root.shadowRoot!.querySelectorAll('button'))
-      .find(b => b.textContent?.includes('Credits'));
+  it('the STOP button breaks an endless loop', async () => {
+    const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
+    await typeLine(root, '10 GOTO 10');
+    await typeLine(root, 'RUN');
+    await new Promise((r) => setTimeout(r, 50));
+    const stop = Array.from(root.shadowRoot!.querySelectorAll('button')).find((b) => b.textContent!.includes('STOP'))!;
+    stop.click();
+    await until(() => screenText(root).includes('BREAK IN 10'));
+  });
 
-    // Start Pacman
-    pacmanButton!.click();
+  it('loading a new script stops the running one', async () => {
+    const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
+    await typeLine(root, '10 GOTO 10');
+    await typeLine(root, 'RUN');
+    await new Promise((r) => setTimeout(r, 50));
+    const button = Array.from(root.shadowRoot!.querySelectorAll('button')).find((b) => b.textContent!.includes('Credits'))!;
+    button.click();
+    await until(() => screenText(root).includes('LOADED.'));
+  });
 
-    // Wait for it to start printing
-    await new Promise(r => setTimeout(r, 200));
-    const textarea = root.shadowRoot!.querySelector('textarea')!;
-    expect(textarea.value).toContain('ᗧ');
+  // ── INPUT via real keyboard ──────────────────────────────────────────────
 
-    // Now load Credits
-    creditsButton!.click();
+  it('INPUT reads typed values into variables', async () => {
+    const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
+    await typeLine(root, '10 INPUT "NAME";N$');
+    await typeLine(root, '20 PRINT "HELLO ";N$');
+    await typeLine(root, 'RUN');
+    await until(() => screenText(root).includes('NAME?'));
+    await typeLine(root, 'MOJA');
+    await until(() => screenText(root).includes('HELLO MOJA'));
+  });
 
-    // Wait for the stop and load
-    await new Promise(r => setTimeout(r, 300));
+  // ── POKE 53280 changes the visible border ────────────────────────────────
 
-    const finalOutput = textarea.value;
-    expect(finalOutput).toContain('MOJAWORK STUDIOS');
-    expect(finalOutput).toContain('READY.');
+  it('POKE 53280 updates the border custom property', async () => {
+    const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
+    await typeLine(root, 'POKE 53280,0');
+    await until(() => {
+      const frame = root.shadowRoot!.querySelector('._frame') as HTMLElement;
+      return frame.style.getPropertyValue('--c64-border') === '#000000';
+    });
+  });
 
-    // Wait longer to see if Pacman continues
-    await new Promise(r => setTimeout(r, 200));
-    const finalOutput2 = textarea.value;
-    const readyIdx = finalOutput2.lastIndexOf('READY.');
-    const afterReady = finalOutput2.slice(readyIdx);
-    expect(afterReady).not.toContain('ᗧ');
+  // ── LOAD/SAVE via localStorage ───────────────────────────────────────────
+
+  it('SAVE and LOAD round-trip through localStorage', async () => {
+    localStorage.removeItem('mwork-c64:T');
+    const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
+    await typeLine(root, '10 PRINT "PERSISTED"');
+    await typeLine(root, 'SAVE "T"');
+    await until(() => screenText(root).includes('SAVING T'));
+    expect(localStorage.getItem('mwork-c64:T')).toContain('PRINT "PERSISTED"');
+    await typeLine(root, 'NEW');
+    await typeLine(root, 'LOAD "T"');
+    await until(() => screenText(root).includes('LOADING'));
+    await typeLine(root, 'RUN');
+    await until(() => screenText(root).includes('PERSISTED'));
   });
 });

@@ -234,7 +234,10 @@ export class BasicInterpreter {
     } else {
       this.keys.push(code);
     }
-    this.schedulePump(0);
+    // Pump synchronously: immediate echo, and fast typing never overflows
+    // the authentic 10-byte keyboard buffer.
+    clearTimeout(this.pumpTimer);
+    this.pump();
   };
 
   // ── rendering ────────────────────────────────────────────────────────────

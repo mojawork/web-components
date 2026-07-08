@@ -26,3 +26,6 @@ test-results/
 
 # Vitest artifacts
 .vitest-attachments/
+
+# Vitest failure screenshots
+**/__screenshots__/

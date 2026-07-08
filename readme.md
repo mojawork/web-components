@@ -1,110 +1,100 @@
-[![Built With Stencil](https://img.shields.io/badge/-Built%20With%20Stencil-16161d.svg?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDE5LjIuMSwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiBzdHlsZT0iZW5hYmxlLWJhY2tncm91bmQ6bmV3IDAgMCA1MTIgNTEyOyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI%2BCjxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI%2BCgkuc3Qwe2ZpbGw6I0ZGRkZGRjt9Cjwvc3R5bGU%2BCjxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik00MjQuNywzNzMuOWMwLDM3LjYtNTUuMSw2OC42LTkyLjcsNjguNkgxODAuNGMtMzcuOSwwLTkyLjctMzAuNy05Mi43LTY4LjZ2LTMuNmgzMzYuOVYzNzMuOXoiLz4KPHBhdGggY2xhc3M9InN0MCIgZD0iTTQyNC43LDI5Mi4xSDE4MC40Yy0zNy42LDAtOTIuNy0zMS05Mi43LTY4LjZ2LTMuNkgzMzJjMzcuNiwwLDkyLjcsMzEsOTIuNyw2OC42VjI5Mi4xeiIvPgo8cGF0aCBjbGFzcz0ic3QwIiBkPSJNNDI0LjcsMTQxLjdIODcuN3YtMy42YzAtMzcuNiw1NC44LTY4LjYsOTIuNy02OC42SDMzMmMzNy45LDAsOTIuNywzMC43LDkyLjcsNjguNlYxNDEuN3oiLz4KPC9zdmc%2BCg%3D%3D&colorA=16161d&style=flat-square)](https://stenciljs.com)
+# mwork-components
 
-# Stencil Component Starter
+Standalone web components (Stencil 4, namespace `mwork`) — usable in any
+framework or in plain HTML.
 
-> This is a starter project for building a standalone Web Components using Stencil.
+| Tag | What it is |
+| --- | --- |
+| `<mwork-banner>` | Marquee text banner (text, colors, speed as attributes). |
+| `<mwork-basic-interpreter>` | A Commodore 64 with a **complete BASIC V2 interpreter**, 40×25 PETSCII screen, keyboard, datasette and demo programs. |
 
-Stencil is a compiler for building fast web apps using Web Components.
-
-Stencil combines the best concepts of the most popular frontend frameworks into a compile-time rather than runtime tool. Stencil takes TypeScript, JSX, a tiny virtual DOM layer, efficient one-way data binding, an asynchronous rendering pipeline (similar to React Fiber), and lazy-loading out of the box, and generates 100% standards-based Web Components that run in any browser supporting the Custom Elements specification.
-
-Stencil components are just Web Components, so they work in any major framework or with no framework at all.
-
-## Getting Started
-
-To start building a new web component using Stencil, clone this repo to a new directory:
-
-```bash
-git clone git@github.com:mojawork/web-components.git my-component
-cd my-component
-```
-
-and run:
+## Quick start
 
 ```bash
 npm install
-npm start
+npm start        # dev server with the demo page (www/)
+npm run build    # dist + custom elements + docs + www
+npm test         # unit suite (interpreter core) + browser suite (Playwright)
+npm run watch:bas  # rebuild on .bas changes (hot-reload workflow)
 ```
 
-To build the component for production, run:
-
-```bash
-npm run build
-```
-
-To run the unit tests for the components, run:
-
-```bash
-npm test
-```
-
-Need help? Check out our docs [here](https://stenciljs.com/docs/my-first-component).
-
-## Naming Components
-
-When creating new component tags, we recommend _not_ using `stencil` in the component name (ex: `<stencil-datepicker>`). This is because the generated component has little to nothing to do with Stencil; it's just a web component!
-
-Instead, use a prefix that fits your company or any name for a group of related components. For example, all of the [Ionic-generated](https://ionicframework.com/) web components use the prefix `ion`.
-
-## Using this component
-
-There are two strategies we recommend for using web components built with Stencil.
-
-The first step for all two of these strategies is to [publish to NPM](https://docs.npmjs.com/getting-started/publishing-npm-packages).
-
-You can read more about these different approaches in the [Stencil docs](https://stenciljs.com/docs/publishing).
-
-### Lazy Loading
-
-If your Stencil project is built with the [`dist`](https://stenciljs.com/docs/distribution) output target, you can import a small bootstrap script that registers all components and allows you to load individual component scripts lazily.
-
-For example, given your Stencil project namespace is called `my-design-system`, to use `my-component` on any website, inject this into your HTML:
+## `<mwork-basic-interpreter>`
 
 ```html
-<script type="module" src="https://unpkg.com/my-design-system"></script>
-<!--
-To avoid unpkg.com redirects to the actual file, you can also directly import:
-https://unpkg.com/foobar-design-system@0.0.1/dist/foobar-design-system/foobar-design-system.esm.js
--->
-<my-component first="Stencil" middle="'Don't call me a framework'" last="JS"></my-component>
+<mwork-basic-interpreter
+  src="my-program.bas"
+  hot-reload="true"
+  print-delay="100"
+  load-delay="3000"
+></mwork-basic-interpreter>
 ```
 
-This will only load the necessary scripts needed to render `<my-component />`. Once more components of this package are used, they will automatically be loaded lazily.
+Click the screen and type — you are at an authentic `READY.` prompt.
 
-You can also import the script as part of your `node_modules` in your applications entry file:
+### Architecture
 
-```tsx
-import 'foobar-design-system/dist/foobar-design-system/foobar-design-system.esm.js';
-```
+The interpreter core is plain, DOM-free TypeScript under
+`src/components/basic-interpreter/core/` (tokenizer → parser → step-machine
+executor, screen/color RAM model, PETSCII tables, key queue, datasette). The
+Stencil component is a thin shell: it renders the 40×25 screen model, maps
+`keydown` events to PETSCII and pumps the machine with a statement budget, so
+even `10 GOTO 10` stays interruptible (Escape or the STOP button = RUN/STOP).
 
-Check out this [Live Demo](https://stackblitz.com/edit/vitejs-vite-y6v26a?file=src%2Fmain.tsx).
+### Language coverage (BASIC V2)
 
-### Standalone
+- **Statements:** PRINT (`;`/`,` zones, TAB, SPC), LET, INPUT, GET, IF..THEN
+  (incl. statement tails), GOTO, GOSUB/RETURN, ON..GOTO/GOSUB,
+  FOR/TO/STEP/NEXT (nested, `NEXT A,B`), DIM (multi-dimensional),
+  DATA/READ/RESTORE, DEF FN, REM, STOP/CONT, END, CLR, NEW, LIST, RUN, WAIT,
+  POKE/PEEK, SYS/USR (no-op stubs), LOAD/SAVE/VERIFY, `LOAD"$"` directory.
+- **Functions:** ABS ASC ATN CHR$ COS EXP FRE INT LEFT$ LEN LOG MID$ PEEK POS
+  RIGHT$ RND SGN SIN SPC SQR STR$ TAB TAN USR VAL, plus TI/TI$/ST.
+- **Expressions:** full precedence (`-2^2 = -4`), string concat/compare,
+  AND/OR/NOT as 16-bit integer ops, typed variables (`A`, `A%`, `A$`,
+  2-significant-character names), arrays, authentic error messages
+  (`?SYNTAX ERROR IN 10`, `?REDO FROM START`, …).
+- **Screen:** real screen RAM (PEEK/POKE 1024+), color RAM (55296+), border/
+  background via POKE 53280/53281, PETSCII control codes (CLR/HOME/cursor/
+  RVS/colors via Ctrl+1..8, Ctrl+9/0), scrolling, blinking cursor.
+- **Datasette:** `SAVE"NAME"` / `LOAD"NAME"` / `VERIFY"NAME"` persist to
+  localStorage; `LOAD"$"` lists the directory.
 
-If you are using a Stencil component library with `dist-custom-elements`, we recommend importing Stencil components individually in those files where they are needed.
+**Documented simplifications:** line-input editing instead of the full-screen
+editor; `LIST` echoes the stored source text (no de-tokenization); device I/O
+(`OPEN`/`PRINT#`/…) raises authentic errors; no SID sound; keyword crunching
+means variable names cannot contain keywords (`TOTAL` = `TO TAL`) — that one
+is authentic.
 
-To export Stencil components as standalone components make sure you have the [`dist-custom-elements`](https://stenciljs.com/docs/custom-elements) output target defined in your `stencil.config.ts`.
+### Properties, methods, events
 
-For example, given you'd like to use `<my-component />` as part of a React component, you can import the component directly via:
+See the auto-generated
+[component readme](src/components/basic-interpreter/readme.md). Highlights:
+props `src`, `hot-reload`, `polling-interval-ms`, `print-delay`, `load-delay`;
+methods `run()`, `stop()`, `loadProgram(text)`, `reset()`; event
+`mworkBasicState` (`idle` | `running` | `stopped`).
 
-```tsx
-import 'foobar-design-system/my-component';
+### Demo programs
 
-function App() {
-  return (
-    <>
-      <div>
-        <my-component
-          first="Stencil"
-          middle="'Don't call me a framework'"
-          last="JS"
-        ></my-component>
-      </div>
-    </>
-  );
-}
+Buttons on the component (inline copies in `scripts.ts`, files in
+`basic-scripts/` — keep both in sync): **Credits**, **Pacman** (unicode glyph
+passthrough), **Maze** (`10 PRINT CHR$(205.5+RND(1)); : GOTO 20` — stop with
+STOP), **Guess** (INPUT game), **Colors** (border/RVS demo).
 
-export default App;
-```
+### Font
 
-Check out this [Live Demo](https://stackblitz.com/edit/vitejs-vite-b6zuds?file=src%2FApp.tsx).
+Ships with **Pet Me 64** by [Kreative Korp](https://www.kreativekorp.com/),
+redistributed unmodified under the Kreative Software Relay Fonts Free Use
+License (see `src/components/basic-interpreter/assets/PETME64-LICENSE.txt`).
+Loaded at runtime via the FontFace API; falls back to a monospace stack.
+
+## Tests
+
+- `core/*.unit.test.ts` — fast headless suite for the interpreter core
+  (tokenizer crunching, expression precedence, per-statement behaviour,
+  screen/memory model, golden runs of the demo `.bas` programs).
+- `*.cmp.test.tsx` — browser tests (Playwright/Chromium) driving the real
+  component: typed keyboard input, INPUT, LOAD/SAVE via localStorage,
+  POKE 53280 border changes, hot reload, STOP.
+
+Browser tests import the built bundle — run `npm run build` before `npm test`
+(the `test` script does not build automatically).
