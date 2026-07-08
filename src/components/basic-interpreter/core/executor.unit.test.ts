@@ -368,6 +368,8 @@ describe('executor — golden demo fixtures', () => {
     // Every dot (screen code 46) has been eaten — the only period left on
     // screen is the one in "READY.".
     expect(Array.from(m.screen.chars).filter((c) => c === 46)).toHaveLength(1);
+    // The full pacman stays visible at the last eaten cell after blinking.
+    expect(Array.from(m.screen.chars).filter((c) => c === 81)).toHaveLength(1);
     expect(screenText(m)).toContain('READY.');
   });
 });
