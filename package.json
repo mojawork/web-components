@@ -1,6 +1,6 @@
 {
   "name": "@mojawork/web-components",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "mojawork web components: mwork-banner and a complete C64 BASIC V2 interpreter (mwork-basic-interpreter), built with Stencil.",
   "engines": {
     "node": ">=24"
@@ -25,10 +25,6 @@
       "require": "./loader/index.cjs",
       "types": "./loader/index.d.ts"
     }
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/mojawork/web-components.git"
   },
   "files": [
     "dist/",
