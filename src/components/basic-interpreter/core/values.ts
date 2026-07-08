@@ -43,6 +43,14 @@ export function toAddress(n: number, line?: number): number {
   return i;
 }
 
+const MAX_MAGNITUDE = 1.70141183e38; // C64 float range
+
+/** Guard emulating the C64 float limits → ?OVERFLOW. */
+export function checkOverflow(n: number, line?: number): number {
+  if (!Number.isFinite(n) || Math.abs(n) > MAX_MAGNITUDE) throw basicError('OVERFLOW', line);
+  return n;
+}
+
 const MAX_FIXED = 999999999; // largest magnitude printed in fixed notation
 const MIN_FIXED = 0.01; // smallest magnitude printed in fixed notation
 
