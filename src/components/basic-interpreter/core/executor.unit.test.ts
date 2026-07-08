@@ -10,7 +10,10 @@ function makeMachine() {
   const screen = new Screen64();
   const keys = new KeyQueue();
   const storage = new MemoryDatasette();
-  const interp = new Interpreter({ screen, keys, storage, random: new C64Random(42), now: () => 0 });
+  // Deterministic fake clock that advances per call, so TI-based delay
+  // loops (e.g. the pacman demo) terminate quickly under test.
+  let fakeMs = 0;
+  const interp = new Interpreter({ screen, keys, storage, random: new C64Random(42), now: () => (fakeMs += 5) });
   return { screen, keys, storage, interp };
 }
 

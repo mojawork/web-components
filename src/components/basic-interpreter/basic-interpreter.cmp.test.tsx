@@ -90,15 +90,22 @@ describe('mwork-basic-interpreter', () => {
     await until(() => screenText(root).includes('MOJAWORK STUDIOS'));
   });
 
-  it('Pacman fills the screen with dots and eats them all', async () => {
-    const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
-    const button = Array.from(root.shadowRoot!.querySelectorAll('button')).find((b) => b.textContent!.includes('Pacman'))!;
-    button.click();
-    // Fill phase: rows of dots appear.
-    await until(() => screenText(root).includes('.'.repeat(40)), 8000);
-    // Eat phase runs to completion: all dots gone, prompt is back.
-    await until(() => !screenText(root).includes('...') && screenText(root).includes('READY.'), 15000);
-  });
+  it(
+    'Pacman fills the screen with dots and eats them all',
+    async () => {
+      const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
+      const button = Array.from(root.shadowRoot!.querySelectorAll('button')).find((b) => b.textContent!.includes('Pacman'))!;
+      button.click();
+      // Fill phase: rows of dots appear.
+      await until(() => screenText(root).includes('.'.repeat(40)), 10000);
+      // The chomper shows up (eating is TI-paced, ~1 jiffy per cell).
+      await until(() => screenText(root).includes('●') || screenText(root).includes('○'), 10000);
+      // Eat phase runs to completion: all dots gone, prompt is back
+      // (2 jiffies per cell ≈ 35s for the full screen).
+      await until(() => !screenText(root).includes('...') && screenText(root).includes('READY.'), 60000);
+    },
+    90000,
+  );
 
   // ── src loading & hot reload ─────────────────────────────────────────────
 
