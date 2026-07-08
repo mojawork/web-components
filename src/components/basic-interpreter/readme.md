@@ -24,9 +24,10 @@ routes keyboard events into the key queue and pumps the step machine.
 
 ## Events
 
-| Event             | Description                                                     | Type                                            |
-| ----------------- | --------------------------------------------------------------- | ----------------------------------------------- |
-| `mworkBasicState` | Machine state changes: idle (prompt), running, stopped (BREAK). | `CustomEvent<"idle" \| "running" \| "stopped">` |
+| Event             | Description                                                            | Type                                            |
+| ----------------- | ---------------------------------------------------------------------- | ----------------------------------------------- |
+| `exit`            | Fired by the EXIT button — lets the embedding app close/leave the C64. | `CustomEvent<void>`                             |
+| `mworkBasicState` | Machine state changes: idle (prompt), running, stopped (BREAK).        | `CustomEvent<"idle" \| "running" \| "stopped">` |
 
 
 ## Methods

@@ -159,6 +159,15 @@ describe('mwork-basic-interpreter', () => {
     await until(() => screenText(root).includes('LOADED.'));
   });
 
+  it('the EXIT button emits the exit event for the embedding app', async () => {
+    const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
+    let received = false;
+    root.addEventListener('exit', () => (received = true));
+    const exit = Array.from(root.shadowRoot!.querySelectorAll('button')).find((b) => b.textContent!.includes('EXIT'))!;
+    exit.click();
+    await until(() => received);
+  });
+
   // ── INPUT via real keyboard ──────────────────────────────────────────────
 
   it('INPUT reads typed values into variables', async () => {

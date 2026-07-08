@@ -37,6 +37,9 @@ export class BasicInterpreter {
   /** Machine state changes: idle (prompt), running, stopped (BREAK). */
   @Event() mworkBasicState!: EventEmitter<BasicMachineState>;
 
+  /** Fired by the EXIT button — lets the embedding app close/leave the C64. */
+  @Event() exit!: EventEmitter<void>;
+
   @State() private screenVersion = 0;
 
   private interp!: Interpreter;
@@ -300,6 +303,9 @@ export class BasicInterpreter {
           ))}
           <button class="_stop" onClick={() => this.stop()}>
             STOP
+          </button>
+          <button class="_exit" onClick={() => this.exit.emit()}>
+            EXIT
           </button>
         </div>
       </Host>

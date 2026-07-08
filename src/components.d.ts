@@ -96,6 +96,7 @@ declare global {
     };
     interface HTMLMworkBasicInterpreterElementEventMap {
         "mworkBasicState": BasicMachineState;
+        "exit": void;
     }
     /**
      * A Commodore 64 with BASIC V2 as a web component. The interpreter core is
@@ -165,6 +166,10 @@ declare namespace LocalJSX {
           * @default 3000
          */
         "loadDelay"?: number;
+        /**
+          * Fired by the EXIT button — lets the embedding app close/leave the C64.
+         */
+        "onExit"?: (event: MworkBasicInterpreterCustomEvent<void>) => void;
         /**
           * Machine state changes: idle (prompt), running, stopped (BREAK).
          */
