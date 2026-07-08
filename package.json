@@ -41,7 +41,8 @@
     "test": "stencil-test",
     "test:watch": "stencil-test --watch",
     "generate": "stencil generate",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "posttest": "npm run build"
   },
   "devDependencies": {
     "@stencil/core": "^4.27.1",
