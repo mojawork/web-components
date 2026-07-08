@@ -356,13 +356,15 @@ describe('executor — golden demo fixtures', () => {
     expect(screenText(m)).toContain('COMMODORE 64 BASIC V2');
     expect(screenText(m)).toContain('READY.');
   });
-  it('pacman.bas animates and finishes', async () => {
+  it('pacman.bas fills the screen with dots, eats them all and ends', async () => {
     const { PACMAN_BAS } = await import('../scripts');
     const m = makeMachine();
     m.interp.loadProgramText(PACMAN_BAS);
     m.interp.run();
-    drain(m, 10000);
-    expect(screenText(m)).toContain('ᗧ');
+    drain(m, 20000);
+    // Every dot (screen code 46) has been eaten — the only period left on
+    // screen is the one in "READY.".
+    expect(Array.from(m.screen.chars).filter((c) => c === 46)).toHaveLength(1);
     expect(screenText(m)).toContain('READY.');
   });
 });

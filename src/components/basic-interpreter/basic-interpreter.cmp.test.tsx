@@ -90,11 +90,14 @@ describe('mwork-basic-interpreter', () => {
     await until(() => screenText(root).includes('MOJAWORK STUDIOS'));
   });
 
-  it('loads and runs the Pacman script (unicode glyph passthrough)', async () => {
+  it('Pacman fills the screen with dots and eats them all', async () => {
     const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
     const button = Array.from(root.shadowRoot!.querySelectorAll('button')).find((b) => b.textContent!.includes('Pacman'))!;
     button.click();
-    await until(() => screenText(root).includes('ᗧ'), 8000);
+    // Fill phase: rows of dots appear.
+    await until(() => screenText(root).includes('.'.repeat(40)), 8000);
+    // Eat phase runs to completion: all dots gone, prompt is back.
+    await until(() => !screenText(root).includes('...') && screenText(root).includes('READY.'), 15000);
   });
 
   // ── src loading & hot reload ─────────────────────────────────────────────
