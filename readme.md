@@ -32,6 +32,7 @@ npm run watch:bas  # rebuild on .bas changes (hot-reload workflow)
   hot-reload="true"
   print-delay="100"
   load-delay="3000"
+  theme="green"
 ></mwork-basic-interpreter>
 ```
 
@@ -45,6 +46,11 @@ executor, screen/color RAM model, PETSCII tables, key queue, datasette). The
 Stencil component is a thin shell: it renders the 40×25 screen model, maps
 `keydown` events to PETSCII and pumps the machine with a statement budget, so
 even `10 GOTO 10` stays interruptible (Escape or the STOP button = RUN/STOP).
+The navigation sidebar sits right of the screen, exactly as tall as the frame,
+scrolls vertically and is colored through the active theme palette. Handled
+keys are swallowed (`preventDefault` + `stopPropagation`) so global hotkeys of
+the host page (e.g. Storybook's bare `1`/`2`/`3` and Escape shortcuts) never
+fire while typing.
 
 ### Language coverage (BASIC V2)
 
@@ -76,7 +82,9 @@ is authentic.
 See the auto-generated
 [component readme](src/components/basic-interpreter/readme.md). Highlights:
 props `src`, `hot-reload`, `polling-interval-ms`, `print-delay`, `load-delay`,
-`show-toolbar` (hide the button bar for embeddings with their own controls);
+`show-toolbar` (hide the navigation for embeddings with their own controls)
+and `theme` (`color` | `green` | `bw` — green-phosphor and black-and-white
+monitor palettes derived from the luminance of the 16 hardware colors);
 methods `run()`, `stop()`, `loadProgram(text)`, `reset()`; events
 `mworkBasicState` (`idle` | `running` | `stopped`) and `exit` (fired by the
 EXIT button so the embedding app can close the C64).
@@ -88,7 +96,10 @@ Buttons on the component (inline copies in `scripts.ts`, files in
 screen with dots via POKE, eats them in a spiral from the outside in — GOSUB
 routine, TI-clock pacing — then blinks at the last dot and vanishes), **Maze**
 (`10 PRINT CHR$(205.5+RND(1)); : GOTO 20` — stop with STOP), **Guess** (INPUT
-game), **Colors** (border/RVS demo).
+game), **Cactus** (a five-room text adventure with a dig-then-water puzzle —
+find Fridolin the butterfly), **Colors** (border/RVS demo). Program names are
+limited to 8 characters (the navigation sidebar width is budgeted for exactly
+that; a unit test enforces it).
 
 ### Font
 
