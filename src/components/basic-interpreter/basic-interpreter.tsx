@@ -3,7 +3,7 @@ import { Component, Element, Event, EventEmitter, Host, Method, Prop, State, get
 import { LocalStorageDatasette } from './core/datasette';
 import { Interpreter } from './core/executor';
 import { KeyQueue, keyEventToPetscii } from './core/keyboard';
-import { C64_PALETTE } from './core/palette';
+import { MonitorTheme, PALETTES } from './core/palette';
 import { COLS, ROWS, Screen64 } from './core/screen';
 import { SCRIPTS } from './scripts';
 
@@ -35,6 +35,8 @@ export class BasicInterpreter {
   @Prop() pollingIntervalMs = 2000;
   /** Show the toolbar with the demo/STOP/EXIT buttons below the screen. */
   @Prop() showToolbar = true;
+  /** Monitor look: 'color' (default), 'green' (phosphor) or 'bw' (b/w tube). */
+  @Prop() theme: MonitorTheme = 'color';
 
   /** Machine state changes: idle (prompt), running, stopped (BREAK). */
   @Event() mworkBasicState!: EventEmitter<BasicMachineState>;
@@ -177,6 +179,12 @@ export class BasicInterpreter {
     }
   }
 
+  /** Toolbar helper: load a demo script and hand focus back to the screen. */
+  private loadScriptAndFocus(script: string): void {
+    this.loadScript(script, false);
+    this.screenEl?.focus();
+  }
+
   // ── pump ─────────────────────────────────────────────────────────────────
 
   private schedulePump(delay: number): void {
@@ -234,6 +242,9 @@ export class BasicInterpreter {
     const code = keyEventToPetscii(ev);
     if (code === undefined) return;
     ev.preventDefault();
+    // Keep handled keys away from global hotkey listeners of the host page
+    // (e.g. Storybook binds bare "1"/"2"/"3" and Escape as UI shortcuts).
+    ev.stopPropagation();
     if (code === 3) {
       this.interp.requestStop();
     } else {
@@ -247,8 +258,13 @@ export class BasicInterpreter {
 
   // ── rendering ────────────────────────────────────────────────────────────
 
+  private get palette(): readonly string[] {
+    return PALETTES[this.theme] ?? PALETTES.color;
+  }
+
   private renderRow(row: number) {
     const screen = this.screen;
+    const pal = this.palette;
     const spans = [];
     let text = '';
     let color = -1;
@@ -256,7 +272,7 @@ export class BasicInterpreter {
     const flush = () => {
       if (text !== '') {
         spans.push(
-          <span style={reverse ? { 'background-color': C64_PALETTE[color], color: C64_PALETTE[screen.background] } : { color: C64_PALETTE[color] }}>{text}</span>,
+          <span style={reverse ? { 'background-color': pal[color], color: pal[screen.background] } : { color: pal[color] }}>{text}</span>,
         );
       }
       text = '';
@@ -283,15 +299,14 @@ export class BasicInterpreter {
     for (let row = 0; row < ROWS; row++) rows.push(this.renderRow(row));
     const cursorVisible = this.interp.state !== 'running';
     return (
-      <Host>
-        <div
-          class="_frame"
-          style={{
-            '--c64-border': C64_PALETTE[screen.border],
-            '--c64-bg': C64_PALETTE[screen.background],
-            '--c64-cursor': C64_PALETTE[screen.currentColor],
-          }}
-        >
+      <Host
+        style={{
+          '--c64-border': this.palette[screen.border],
+          '--c64-bg': this.palette[screen.background],
+          '--c64-cursor': this.palette[screen.currentColor],
+        }}
+      >
+        <div class="_frame">
           <div class="_screen" tabIndex={0} ref={(el) => (this.screenEl = el)} onKeyDown={this.onKeyDown}>
             <div class="_grid">
               {rows}
@@ -302,9 +317,15 @@ export class BasicInterpreter {
         {this.showToolbar && (
           <div class="_toolbar">
             {SCRIPTS.map((script) => (
-              <button onClick={() => this.loadScript(script.script, false)}>{script.name}</button>
+              <button onClick={() => this.loadScriptAndFocus(script.script)}>{script.name}</button>
             ))}
-            <button class="_stop" onClick={() => this.stop()}>
+            <button
+              class="_stop"
+              onClick={() => {
+                this.stop();
+                this.screenEl?.focus();
+              }}
+            >
               STOP
             </button>
             <button class="_exit" onClick={() => this.exit.emit()}>

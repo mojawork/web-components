@@ -1,6 +1,6 @@
 :host {
-  display: block;
-  width: fit-content;
+  display: inline-flex;
+  align-items: stretch;
   box-sizing: border-box;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
 }
@@ -74,21 +74,43 @@
   }
 }
 
+/* Navigation: a sidebar to the right of the screen, exactly as tall as the
+   frame. `contain: size` keeps its content out of the height calculation, so
+   the flex stretch pins it to the frame height and long button lists scroll
+   vertically instead of growing the component. */
 ._toolbar {
+  contain: size;
+  /* Width budget: program names are at most 8 characters (enforced by test).
+     8 × 16px PetMe64 glyphs (128) + button padding (24) + button border (4)
+     + toolbar padding (10) + border-left (2) + room for a classic scrollbar,
+     whose gutter is always reserved so nothing jumps when it appears. */
+  width: 200px;
+  font-family: 'PetMe64', 'Courier New', Courier, monospace;
+  font-size: 16px;
+  scrollbar-gutter: stable;
+  box-sizing: border-box;
   background-color: var(--c64-border, #6c5eb5);
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 5px;
   padding: 5px;
-  border-top: 2px solid rgba(0, 0, 0, 0.25);
+  border-left: 2px solid rgba(0, 0, 0, 0.25);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c64-bg, #352879) var(--c64-border, #6c5eb5);
 }
 
 ._toolbar button {
-  background-color: #352879;
-  color: #6c5eb5;
-  border: 2px solid #6c5eb5;
+  flex: 0 0 auto;
+  background-color: var(--c64-bg, #352879);
+  color: var(--c64-border, #6c5eb5);
+  border: 2px solid var(--c64-border, #6c5eb5);
   font-family: 'PetMe64', 'Courier New', Courier, monospace;
+  font-size: inherit;
   font-weight: bold;
+  text-align: left;
+  white-space: nowrap;
   padding: 5px 12px;
   cursor: pointer;
   text-transform: uppercase;
@@ -96,9 +118,9 @@
 }
 
 ._toolbar button:hover {
-  background-color: #6c5eb5;
-  color: #352879;
-  border-color: #352879;
+  background-color: var(--c64-border, #6c5eb5);
+  color: var(--c64-bg, #352879);
+  border-color: var(--c64-bg, #352879);
 }
 
 ._toolbar button:active {
@@ -106,5 +128,5 @@
 }
 
 ._toolbar ._stop {
-  margin-left: auto;
+  margin-top: auto;
 }

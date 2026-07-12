@@ -1,5 +1,6 @@
 import { render, h, describe, it, expect, vi } from '@stencil/vitest';
 
+import { PALETTES } from './core/palette';
 import { CREDITS_BAS } from './scripts';
 
 // ── Helpers ───────────────────────────────────────────────────────────────
@@ -78,6 +79,41 @@ describe('mwork-basic-interpreter', () => {
     const text = screenText(root);
     expect(text).toContain('MOJAWORK STUDIOS');
     expect(text).toContain('COMMODORE 64 BASIC V2');
+  });
+
+  it('handled keys do not bubble to the host page (global hotkeys stay quiet)', async () => {
+    const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
+    const seen: string[] = [];
+    const spy = (ev: KeyboardEvent) => seen.push(ev.key);
+    window.addEventListener('keydown', spy);
+    try {
+      // "1" is a Storybook focus shortcut — must be swallowed by the screen.
+      screenEl(root).dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true, composed: true }));
+      screenEl(root).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }));
+      // Unhandled keys (no C64 meaning) keep bubbling, e.g. for accessibility.
+      screenEl(root).dispatchEvent(new KeyboardEvent('keydown', { key: 'F1', bubbles: true, composed: true }));
+      expect(seen).toEqual(['F1']);
+    } finally {
+      window.removeEventListener('keydown', spy);
+    }
+  });
+
+  // ── Monitor themes ───────────────────────────────────────────────────────
+
+  it('theme="green" renders screen and toolbar through the phosphor palette', async () => {
+    const { root } = await render(<mwork-basic-interpreter {...fastProps} theme="green"></mwork-basic-interpreter>);
+    await until(() => screenText(root).includes('READY.'));
+    // The palette vars live on the host, so the frame AND the toolbar inherit them.
+    expect(root.style.getPropertyValue('--c64-bg')).toBe(PALETTES.green[6]); // blue background
+    expect(root.style.getPropertyValue('--c64-border')).toBe(PALETTES.green[14]); // light blue border
+  });
+
+  it('theme="bw" uses grayscale and can switch back to color', async () => {
+    const { root } = await render(<mwork-basic-interpreter {...fastProps} theme="bw"></mwork-basic-interpreter>);
+    await until(() => screenText(root).includes('READY.'));
+    expect(root.style.getPropertyValue('--c64-bg')).toBe(PALETTES.bw[6]);
+    (root as HTMLElement & { theme: string }).theme = 'color';
+    await until(() => root.style.getPropertyValue('--c64-bg') === PALETTES.color[6]);
   });
 
   // ── Demo buttons ─────────────────────────────────────────────────────────
@@ -191,10 +227,7 @@ describe('mwork-basic-interpreter', () => {
   it('POKE 53280 updates the border custom property', async () => {
     const { root } = await render(<mwork-basic-interpreter {...fastProps}></mwork-basic-interpreter>);
     await typeLine(root, 'POKE 53280,0');
-    await until(() => {
-      const frame = root.shadowRoot!.querySelector('._frame') as HTMLElement;
-      return frame.style.getPropertyValue('--c64-border') === '#000000';
-    });
+    await until(() => root.style.getPropertyValue('--c64-border') === '#000000');
   });
 
   // ── LOAD/SAVE via localStorage ───────────────────────────────────────────

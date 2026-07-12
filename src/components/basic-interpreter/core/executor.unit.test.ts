@@ -359,6 +359,37 @@ describe('executor — golden demo fixtures', () => {
     expect(screenText(m)).toContain('COMMODORE 64 BASIC V2');
     expect(screenText(m)).toContain('READY.');
   });
+  it('cactus.bas: dig, water, find fridolin (full playthrough)', async () => {
+    const { CACTUS_BAS } = await import('../scripts');
+    const m = makeMachine();
+    m.interp.loadProgramText(CACTUS_BAS);
+    m.interp.run();
+    drain(m);
+    expect(screenText(m)).toContain('CACTUS CARL IS LOOKING FOR HIS');
+    expect(screenText(m)).toContain('-- DESERT --');
+    const play = (cmds: string[]) => {
+      for (const cmd of cmds) {
+        typeKeys(m, cmd + '\n');
+        drain(m);
+      }
+    };
+    // the canyon wall spells out both hints
+    play(['N']);
+    expect(screenText(m)).toContain("'FRIDOLIN LOVES BLOOMING FLOWERS.'");
+    expect(screenText(m)).toContain("'LOOSEN THE SOIL, THEN WATER IT.'");
+    // fetch the shovel from the dune, the water from the oasis
+    play(['S', 'W', 'TAKE']);
+    expect(screenText(m)).toContain('YOU TAKE THE OLD SHOVEL.');
+    play(['E', 'E', 'TAKE', 'N']);
+    // watering hard soil fails with a hint, digging without shovel would too
+    play(['WATER']);
+    expect(screenText(m)).toContain('RUNS OFF. LOOSEN IT FIRST (DIG).');
+    play(['DIG', 'WATER']);
+    expect(screenText(m)).toContain('IT IS FRIDOLIN! YOU FOUND HIM!');
+    expect(screenText(m)).toContain('DONE IN 11 TURNS.');
+    expect(screenText(m)).toContain('*** WELL DONE - THE END ***');
+    expect(screenText(m)).toContain('READY.');
+  });
   it('pacman.bas fills the screen with dots, eats them all and ends', async () => {
     const { PACMAN_BAS } = await import('../scripts');
     const m = makeMachine();

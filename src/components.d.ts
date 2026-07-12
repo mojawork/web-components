@@ -5,7 +5,9 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
+import { MonitorTheme } from "./components/basic-interpreter/core/palette";
 import { BasicMachineState } from "./components/basic-interpreter/basic-interpreter";
+export { MonitorTheme } from "./components/basic-interpreter/core/palette";
 export { BasicMachineState } from "./components/basic-interpreter/basic-interpreter";
 export namespace Components {
     interface MworkBanner {
@@ -86,6 +88,11 @@ export namespace Components {
           * RUN/STOP: break a running program.
          */
         "stop": () => Promise<void>;
+        /**
+          * Monitor look: 'color' (default), 'green' (phosphor) or 'bw' (b/w tube).
+          * @default 'color'
+         */
+        "theme": MonitorTheme;
     }
 }
 export interface MworkBasicInterpreterCustomEvent<T> extends CustomEvent<T> {
@@ -198,6 +205,11 @@ declare namespace LocalJSX {
           * URL of a .bas file to load (and auto-run) on startup.
          */
         "src"?: string;
+        /**
+          * Monitor look: 'color' (default), 'green' (phosphor) or 'bw' (b/w tube).
+          * @default 'color'
+         */
+        "theme"?: MonitorTheme;
     }
 
     interface MworkBannerAttributes {
@@ -214,6 +226,7 @@ declare namespace LocalJSX {
         "hotReload": boolean;
         "pollingIntervalMs": number;
         "showToolbar": boolean;
+        "theme": MonitorTheme;
     }
 
     interface IntrinsicElements {
