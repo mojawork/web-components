@@ -1,6 +1,6 @@
 {
   "name": "@mojawork/web-components",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "mojawork web components: mwork-banner and a complete C64 BASIC V2 interpreter (mwork-basic-interpreter), built with Stencil.",
   "engines": {
     "node": ">=24"
