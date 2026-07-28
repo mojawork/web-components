@@ -1,7 +1,7 @@
 {
   "name": "@mojawork/web-components",
-  "version": "0.1.3",
-  "description": "mojawork web components: mwork-banner and a complete C64 BASIC V2 interpreter (mwork-basic-interpreter), built with Stencil.",
+  "version": "0.2.0",
+  "description": "mojawork web components: mwork-banner, a complete C64 BASIC V2 interpreter (mwork-basic-interpreter) and a music player with ID3 metadata display (mwork-music-player), built with Stencil.",
   "engines": {
     "node": ">=24"
   },
@@ -19,6 +19,10 @@
     "./banner": {
       "import": "./dist/components/mwork-banner.js",
       "types": "./dist/types/components/banner/banner.d.ts"
+    },
+    "./music-player": {
+      "import": "./dist/components/mwork-music-player.js",
+      "types": "./dist/types/components/music-player/music-player.d.ts"
     },
     "./loader": {
       "import": "./loader/index.js",
@@ -50,6 +54,9 @@
   "license": "MIT",
   "homepage": "https://moja.work/storybook/?path=/docs/external-mworkbasicinterpreter--docs",
   "keywords": [
+    "music-player",
+    "id3",
+    "audio",
     "c64",
     "commodore-64",
     "basic",
@@ -65,5 +72,8 @@
   },
   "bugs": {
     "url": "https://github.com/mojawork/web-components/issues"
+  },
+  "dependencies": {
+    "music-metadata": "^11.14.0"
   }
 }

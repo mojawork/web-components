@@ -13,6 +13,7 @@ npm i @mojawork/web-components
 | --- | --- |
 | `<mwork-banner>` | Marquee text banner (text, colors, speed as attributes). |
 | `<mwork-basic-interpreter>` | A Commodore 64 with a **complete BASIC V2 interpreter**, 40×25 PETSCII screen, keyboard, datasette and demo programs. |
+| `<mwork-music-player>` | Music player with a configurable playlist, prev/next controls and ID3 metadata display (title, album, artist, cover). |
 
 ## Quick start
 
@@ -107,6 +108,53 @@ Ships with **Pet Me 64** by [Kreative Korp](https://www.kreativekorp.com/),
 redistributed unmodified under the Kreative Software Relay Fonts Free Use
 License (see `src/components/basic-interpreter/assets/PETME64-LICENSE.txt`).
 Loaded at runtime via the FontFace API; falls back to a monospace stack.
+
+## `<mwork-music-player>`
+
+```html
+<mwork-music-player
+  tracks='["https://example.com/one.mp3", "https://example.com/two.mp3"]'
+></mwork-music-player>
+```
+
+A minimal audio player around a native `<audio>` element: playlist buttons,
+prev/next/play/pause controls and a metadata section that fetches the active
+track and shows its ID3 tags (title, album, artist, embedded cover plus the
+full format/generic tag tables), parsed with
+[music-metadata](https://github.com/Borewit/music-metadata) — the component's
+only runtime dependency.
+
+The playlist is fully consumer-provided — the component ships without any
+built-in URLs. `tracks` takes a real string array via property binding, or as
+attribute a JSON array string or a comma/newline separated list. `show-meta`
+(default `true`) toggles the metadata section. Events: `mworkTrackChange`
+(`{ index, url }`, also for the initial track) and `mworkMusicMeta` (essential
+metadata after a successful parse). Methods: `play()`, `pause()`, `prev()`,
+`next()`, `selectTrack(index)`. Full reference in the auto-generated
+[component readme](src/components/music-player/readme.md).
+
+### Theming
+
+The player is styled exclusively through `--mwork-player-*` CSS custom
+properties, each with a working default — it needs no surrounding design
+system. Consumers map their own tokens onto them:
+
+```css
+mwork-music-player {
+  --mwork-player-font-family: 'My Font', sans-serif;
+  --mwork-player-color: #eeeeee;
+  --mwork-player-background: #111111;
+  --mwork-player-spacer: 1.6rem;
+  --mwork-player-border-width: 1px;
+  --mwork-player-border-color: #555555;
+  --mwork-player-border-radius: 0.4rem;
+  --mwork-player-accent: #d81b60;          /* active track button */
+  --mwork-player-accent-contrast: #ffffff;
+  --mwork-player-button-background: transparent;
+  --mwork-player-error-color: #ff5252;
+  --mwork-player-cover-size: 16rem;
+}
+```
 
 ## Tests
 
