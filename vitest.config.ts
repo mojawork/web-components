@@ -4,6 +4,12 @@ import { playwright } from '@vitest/browser-playwright';
 export default defineVitestConfig({
   stencilConfig: './stencil.config.ts',
   test: {
+    // Half the machine, no more — the browser project starts real Chromium
+    // instances and this is a workstation doing other things at the same
+    // time. An over-subscribed run does not fail loudly; a starved worker
+    // dies without a message.
+    maxWorkers: '50%',
+    minWorkers: 1,
     projects: [
       // Unit tests - stencil environment for component logic
       {
