@@ -7,10 +7,8 @@
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 import { MonitorTheme } from "./components/basic-interpreter/core/palette";
 import { BasicMachineState } from "./components/basic-interpreter/basic-interpreter";
-import { EssentialMetadata } from "./components/music-player/metadata";
 export { MonitorTheme } from "./components/basic-interpreter/core/palette";
 export { BasicMachineState } from "./components/basic-interpreter/basic-interpreter";
-export { EssentialMetadata } from "./components/music-player/metadata";
 export namespace Components {
     interface MworkBanner {
         /**
@@ -96,51 +94,10 @@ export namespace Components {
          */
         "theme": MonitorTheme;
     }
-    /**
-     * A minimal music player with a configurable playlist, prev/next controls and
-     * an ID3 metadata display (title, album, artist, cover plus the full format /
-     * generic tag tables, parsed with `music-metadata`).
-     */
-    interface MworkMusicPlayer {
-        /**
-          * Go to the next track (no-op on the last one).
-         */
-        "next": () => Promise<void>;
-        /**
-          * Pause playback of the currently loaded track.
-         */
-        "pause": () => Promise<void>;
-        /**
-          * Start playback of the currently loaded track.
-         */
-        "play": () => Promise<void>;
-        /**
-          * Go to the previous track (no-op on the first one).
-         */
-        "prev": () => Promise<void>;
-        /**
-          * Load the track at the given playlist index.
-         */
-        "selectTrack": (index: number) => Promise<void>;
-        /**
-          * Show the metadata section (tag tables and cover) below the controls.
-          * @default true
-         */
-        "showMeta": boolean;
-        /**
-          * The playlist: an array of track URLs (property binding), or as attribute a JSON array string or a comma/newline separated list of URLs.
-          * @default []
-         */
-        "tracks": string[] | string;
-    }
 }
 export interface MworkBasicInterpreterCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLMworkBasicInterpreterElement;
-}
-export interface MworkMusicPlayerCustomEvent<T> extends CustomEvent<T> {
-    detail: T;
-    target: HTMLMworkMusicPlayerElement;
 }
 declare global {
     interface HTMLMworkBannerElement extends Components.MworkBanner, HTMLStencilElement {
@@ -172,33 +129,9 @@ declare global {
         prototype: HTMLMworkBasicInterpreterElement;
         new (): HTMLMworkBasicInterpreterElement;
     };
-    interface HTMLMworkMusicPlayerElementEventMap {
-        "mworkTrackChange": { index: number; url: string };
-        "mworkMusicMeta": EssentialMetadata;
-    }
-    /**
-     * A minimal music player with a configurable playlist, prev/next controls and
-     * an ID3 metadata display (title, album, artist, cover plus the full format /
-     * generic tag tables, parsed with `music-metadata`).
-     */
-    interface HTMLMworkMusicPlayerElement extends Components.MworkMusicPlayer, HTMLStencilElement {
-        addEventListener<K extends keyof HTMLMworkMusicPlayerElementEventMap>(type: K, listener: (this: HTMLMworkMusicPlayerElement, ev: MworkMusicPlayerCustomEvent<HTMLMworkMusicPlayerElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLMworkMusicPlayerElementEventMap>(type: K, listener: (this: HTMLMworkMusicPlayerElement, ev: MworkMusicPlayerCustomEvent<HTMLMworkMusicPlayerElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-    }
-    var HTMLMworkMusicPlayerElement: {
-        prototype: HTMLMworkMusicPlayerElement;
-        new (): HTMLMworkMusicPlayerElement;
-    };
     interface HTMLElementTagNameMap {
         "mwork-banner": HTMLMworkBannerElement;
         "mwork-basic-interpreter": HTMLMworkBasicInterpreterElement;
-        "mwork-music-player": HTMLMworkMusicPlayerElement;
     }
 }
 declare namespace LocalJSX {
@@ -278,31 +211,6 @@ declare namespace LocalJSX {
          */
         "theme"?: MonitorTheme;
     }
-    /**
-     * A minimal music player with a configurable playlist, prev/next controls and
-     * an ID3 metadata display (title, album, artist, cover plus the full format /
-     * generic tag tables, parsed with `music-metadata`).
-     */
-    interface MworkMusicPlayer {
-        /**
-          * Fired when the essential metadata of the active track has been parsed.
-         */
-        "onMworkMusicMeta"?: (event: MworkMusicPlayerCustomEvent<EssentialMetadata>) => void;
-        /**
-          * Fired when the active track changes (also for the initial track).
-         */
-        "onMworkTrackChange"?: (event: MworkMusicPlayerCustomEvent<{ index: number; url: string }>) => void;
-        /**
-          * Show the metadata section (tag tables and cover) below the controls.
-          * @default true
-         */
-        "showMeta"?: boolean;
-        /**
-          * The playlist: an array of track URLs (property binding), or as attribute a JSON array string or a comma/newline separated list of URLs.
-          * @default []
-         */
-        "tracks"?: string[] | string;
-    }
 
     interface MworkBannerAttributes {
         "text": string;
@@ -320,15 +228,10 @@ declare namespace LocalJSX {
         "showToolbar": boolean;
         "theme": MonitorTheme;
     }
-    interface MworkMusicPlayerAttributes {
-        "tracks": string[] | string;
-        "showMeta": boolean;
-    }
 
     interface IntrinsicElements {
         "mwork-banner": Omit<MworkBanner, keyof MworkBannerAttributes> & { [K in keyof MworkBanner & keyof MworkBannerAttributes]?: MworkBanner[K] } & { [K in keyof MworkBanner & keyof MworkBannerAttributes as `attr:${K}`]?: MworkBannerAttributes[K] } & { [K in keyof MworkBanner & keyof MworkBannerAttributes as `prop:${K}`]?: MworkBanner[K] };
         "mwork-basic-interpreter": Omit<MworkBasicInterpreter, keyof MworkBasicInterpreterAttributes> & { [K in keyof MworkBasicInterpreter & keyof MworkBasicInterpreterAttributes]?: MworkBasicInterpreter[K] } & { [K in keyof MworkBasicInterpreter & keyof MworkBasicInterpreterAttributes as `attr:${K}`]?: MworkBasicInterpreterAttributes[K] } & { [K in keyof MworkBasicInterpreter & keyof MworkBasicInterpreterAttributes as `prop:${K}`]?: MworkBasicInterpreter[K] };
-        "mwork-music-player": Omit<MworkMusicPlayer, keyof MworkMusicPlayerAttributes> & { [K in keyof MworkMusicPlayer & keyof MworkMusicPlayerAttributes]?: MworkMusicPlayer[K] } & { [K in keyof MworkMusicPlayer & keyof MworkMusicPlayerAttributes as `attr:${K}`]?: MworkMusicPlayerAttributes[K] } & { [K in keyof MworkMusicPlayer & keyof MworkMusicPlayerAttributes as `prop:${K}`]?: MworkMusicPlayer[K] };
     }
 }
 export { LocalJSX as JSX };
@@ -342,12 +245,6 @@ declare module "@stencil/core" {
              * routes keyboard events into the key queue and pumps the step machine.
              */
             "mwork-basic-interpreter": LocalJSX.IntrinsicElements["mwork-basic-interpreter"] & JSXBase.HTMLAttributes<HTMLMworkBasicInterpreterElement>;
-            /**
-             * A minimal music player with a configurable playlist, prev/next controls and
-             * an ID3 metadata display (title, album, artist, cover plus the full format /
-             * generic tag tables, parsed with `music-metadata`).
-             */
-            "mwork-music-player": LocalJSX.IntrinsicElements["mwork-music-player"] & JSXBase.HTMLAttributes<HTMLMworkMusicPlayerElement>;
         }
     }
 }
