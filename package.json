@@ -1,6 +1,6 @@
 {
   "name": "@mojawork/web-components",
-  "version": "0.2.0",
+  "version": "0.1.4",
   "description": "mojawork web components: mwork-banner and a complete C64 BASIC V2 interpreter (mwork-basic-interpreter), built with Stencil.",
   "engines": {
     "node": ">=24"
@@ -34,10 +34,11 @@
     "build": "stencil build",
     "start": "stencil build --dev --watch --serve",
     "watch:bas": "npx chokidar-cli \"src/**/*.bas\" -c \"npm start\"",
-    "test": "stencil-test",
+    "check:links": "node tools/check-storybook-links.mjs",
+    "test": "node --test tools/*.test.mjs && stencil-test",
     "test:watch": "stencil-test --watch",
     "generate": "stencil generate",
-    "prepublishOnly": "npm run build",
+    "prepublishOnly": "npm run check:links && npm run build",
     "posttest": "npm run build"
   },
   "devDependencies": {
@@ -48,7 +49,7 @@
     "vitest": "^4.0.0"
   },
   "license": "MIT",
-  "homepage": "https://moja.work/storybook/?path=/docs/external-mworkbasicinterpreter--docs",
+  "homepage": "https://moja.work/storybook/?path=/docs/external-mwork-basic-interpreter--docs",
   "keywords": [
     "c64",
     "commodore-64",
