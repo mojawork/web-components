@@ -3,7 +3,7 @@
 Standalone web components (Stencil 4, namespace `mwork`) — usable in any
 framework or in plain HTML.
 
-**Live demo:** [C64 BASIC interpreter in the moja.work Storybook](https://moja.work/storybook/?path=/docs/external-mworkbasicinterpreter--docs) — full docs, playable stories, type your own BASIC.
+**Live demo:** [C64 BASIC interpreter in the moja.work Storybook](https://moja.work/storybook/?path=/docs/external-mwork-basic-interpreter--docs) — full docs, playable stories, type your own BASIC.
 
 ```bash
 npm i @mojawork/web-components
@@ -20,7 +20,7 @@ npm i @mojawork/web-components
 npm install
 npm start        # dev server with the demo page (www/)
 npm run build    # dist + custom elements + docs + www
-npm test         # unit suite (interpreter core) + browser suite (Playwright)
+npm test         # link check, unit suite (interpreter core), browser suite (Playwright)
 npm run watch:bas  # rebuild on .bas changes (hot-reload workflow)
 ```
 
@@ -120,3 +120,18 @@ Loaded at runtime via the FontFace API; falls back to a monospace stack.
 Browser tests import the built bundle — run `npm run build` before the first
 `npm test`. A `posttest` hook restores the full production dist after every
 test run (stencil-test emits a pruned dev build).
+
+## Publishing
+
+1. Raise `version` in `package.json` and the lockfile
+   (`npm version <x.y.z> --no-git-tag-version`).
+2. `npm test`.
+3. `npm publish --userconfig <npmrc with the publish token>`. The token does
+   not live in this repository.
+
+`npm publish` runs `npm run check:links` and then the production build. The
+check takes every Storybook link from `package.json` and this readme, the two
+files npm shows to a reader, and looks its story id up in the `index.json` of
+the live Storybook. An id that does not exist there stops the publish, and so
+does an index that cannot be read. npm keeps both files as they were published,
+so a wrong link can only be corrected with a new version.
