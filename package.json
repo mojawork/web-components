@@ -1,6 +1,6 @@
 {
   "name": "@mojawork/web-components",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "mojawork web components: mwork-banner and a complete C64 BASIC V2 interpreter (mwork-basic-interpreter), built with Stencil.",
   "engines": {
     "node": ">=24"
@@ -49,7 +49,7 @@
     "vitest": "^4.0.0"
   },
   "license": "MIT",
-  "homepage": "https://moja.work/storybook/?path=/docs/external-mwork-basic-interpreter--docs",
+  "homepage": "https://moja.work",
   "keywords": [
     "c64",
     "commodore-64",

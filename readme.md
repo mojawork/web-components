@@ -1,5 +1,10 @@
 # @mojawork/web-components
 
+The web components behind **[moja.work](https://moja.work)**.
+Come and have a look.
+
+**[moja.work](https://moja.work)** · [Storybook: the C64, live](https://moja.work/storybook/?path=/docs/external-mwork-basic-interpreter--docs)
+
 Standalone web components (Stencil 4, namespace `mwork`) — usable in any
 framework or in plain HTML.
 
@@ -135,3 +140,7 @@ files npm shows to a reader, and looks its story id up in the `index.json` of
 the live Storybook. An id that does not exist there stops the publish, and so
 does an index that cannot be read. npm keeps both files as they were published,
 so a wrong link can only be corrected with a new version.
+
+## Licence
+
+MIT. Made at [moja.work](https://moja.work).
