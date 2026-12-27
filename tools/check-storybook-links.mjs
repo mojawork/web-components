@@ -1,6 +1,6 @@
 // Every Storybook link this package publishes must open a page that exists.
 //
-// npm shows `homepage` and readme.md exactly as they were published, for as
+// npm shows package.json's links and readme.md exactly as they were published, for as
 // long as the version exists — while the Storybook they point at lives in
 // another repository and moves on. This check runs before every publish
 // (`prepublishOnly`) and compares the story ids in both files with the
